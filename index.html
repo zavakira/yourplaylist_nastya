@@ -14,9 +14,30 @@
 </head>
 <body>
 
+  <!-- ============ ЕКРАН 0: ІНТРО (три сторінки, що змінюють одна одну) ============ -->
+  <section class="screen screen--intro" id="intro" aria-label="Вступ">
+    <div class="intro-slide">
+      <p class="intro-text" data-from="#353d33" data-to="#8e9c88">
+        Люди поруч помічають<br>у нас те, чого ми самі<br>часто не помічаємо.
+      </p>
+    </div>
+    <div class="intro-slide">
+      <p class="intro-text" data-from="#353d33" data-to="#8e9c88">
+        Ця сторінка ще один<br>привід згадати, яка<br>ти неймовірна.
+      </p>
+    </div>
+    <div class="intro-slide">
+      <p class="intro-text" data-from="#59624f" data-to="#59624f">Насолоджуйся)</p>
+    </div>
+
+    <!-- з'являється тільки з другого відвідування -->
+    <button class="skip-btn" id="skipBtn" type="button" hidden>Пропустити</button>
+  </section>
+
   <!-- ============ ЕКРАН 1: ГОЛОВНА ============ -->
   <main class="screen screen--home is-active" id="home" aria-label="Головна">
-    <div class="home-glow" aria-hidden="true"></div>
+    <!-- одне сяйво на все інтро: стоїть по центру, потім опускається вниз -->
+    <div class="home-glow is-intro" id="glow" aria-hidden="true"></div>
 
     <div class="stage">
       <button class="folder" id="openBtn" type="button" aria-label="Відкрити плейлист">
@@ -45,7 +66,7 @@
         </span>
       </button>
 
-      <h1 class="home-title">Треки, що звучать як <b>ти</b></h1>
+      <h1 class="home-title" data-from="#3a4238" data-to="#3a4238">Треки, що звучать <b>як ти</b></h1>
     </div>
   </main>
 
