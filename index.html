@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Треки, що звучать як ти</title>
+
+  <!-- Шрифти лежать у assets/fonts — так їх бачать усі відвідувачі -->
+  <link rel="preload" href="assets/fonts/FixelDisplay-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/KyivTypeSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ ЕКРАН 1: ГОЛОВНА ============ -->
+  <main class="screen screen--home is-active" id="home" aria-label="Головна">
+    <div class="home-glow" aria-hidden="true"></div>
+
+    <div class="stage">
+      <button class="folder" id="openBtn" type="button" aria-label="Відкрити плейлист">
+        <span class="folder__back"></span>
+
+        <!-- три обкладинки віялом (заповнюються з songs.js) -->
+        <span class="folder__cover folder__cover--left"><img alt=""></span>
+        <span class="folder__cover folder__cover--right"><img alt=""></span>
+        <span class="folder__cover folder__cover--center"><img alt=""></span>
+
+        <!-- скляна передня частина папки -->
+        <span class="folder__front">
+          <svg class="folder__shadow" viewBox="-20 -20 307 174" aria-hidden="true">
+            <defs><filter id="fShadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter></defs>
+            <path filter="url(#fShadow)" transform="translate(0 6)" d="M14 0H116C126 0 132 4 138 12L146 24C151 31 157 34 167 34H253C261 34 267 40 267 48V120C267 128 261 134 253 134H14C6 134 0 128 0 120V14C0 6 6 0 14 0Z"/>
+          </svg>
+          <span class="folder__glass"></span>
+          <svg class="folder__stroke" viewBox="0 0 267 134" preserveAspectRatio="none" aria-hidden="true">
+            <path vector-effect="non-scaling-stroke" d="M14 .5H116C126 .5 132 4 138 12L146 24C151 31 157 34.5 167 34.5H253C261 34.5 266.5 40 266.5 48V120C266.5 128 261 133.5 253 133.5H14C6 133.5 .5 128 .5 120V14C.5 6 6 .5 14 .5Z"/>
+          </svg>
+          <span class="folder__text">
+            <span class="folder__text-top">Кожну пісню сюди обрав хтось із&nbsp;твоїх</span>
+            <span>близьких, бо саме вона асоціюється в них <b>із&nbsp;тобою</b></span>
+            <b class="folder__text-cta">Слухай і впізнавай себе їхніми очима</b>
+          </span>
+        </span>
+      </button>
+
+      <h1 class="home-title">Треки, що звучать як <b>ти</b></h1>
+    </div>
+  </main>
+
+  <!-- ============ ЕКРАН 2: КАРТКИ ============ -->
+  <section class="screen screen--songs" id="songs" aria-label="Пісні" hidden>
+    <div class="songs-glow" aria-hidden="true"></div>
+
+    <div class="stage">
+      <h2 class="songs-title">З якою піснею<br>ти асоціюєшся:</h2>
+
+      <!-- колода: картки створює app.js -->
+      <div class="deck" id="deck" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- шаблон однієї картки -->
+  <template id="cardTpl">
+    <article class="card">
+      <div class="card__glow"></div>
+      <a class="card__link" target="_blank" rel="noopener" aria-label="Відкрити плейлист у Spotify">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="12"/>
+          <path d="M8.6 15.4 15.4 8.6M9.6 8.6h5.8v5.8"/>
+        </svg>
+      </a>
+      <div class="card__body">
+        <p class="card__person"></p>
+        <div class="card__cover"><img alt="" draggable="false"></div>
+        <div class="card__meta">
+          <p class="card__song"></p>
+          <p class="card__artist"></p>
+        </div>
+      </div>
+      <div class="card__veil"></div>
+    </article>
+  </template>
+
+  <script src="js/songs.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

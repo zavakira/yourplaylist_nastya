@@ -1,0 +1,420 @@
+/* =========================================================
+   ШРИФТИ
+   Файли кладеш у assets/fonts/ з такими самими назвами.
+   Якщо в тебе тільки .ttf/.otf — браузер візьме другий рядок src.
+   ========================================================= */
+@font-face { font-family: "Fixel Display"; font-weight: 300; font-display: swap;
+  src: url("../assets/fonts/FixelDisplay-Light.woff2") format("woff2"), url("../assets/fonts/FixelDisplay-Light.ttf") format("truetype"); }
+@font-face { font-family: "Fixel Display"; font-weight: 500; font-display: swap;
+  src: url("../assets/fonts/FixelDisplay-Medium.woff2") format("woff2"), url("../assets/fonts/FixelDisplay-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Fixel Display"; font-weight: 600; font-display: swap;
+  src: url("../assets/fonts/FixelDisplay-SemiBold.woff2") format("woff2"), url("../assets/fonts/FixelDisplay-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Fixel Text"; font-weight: 400; font-display: swap;
+  src: url("../assets/fonts/FixelText-Regular.woff2") format("woff2"), url("../assets/fonts/FixelText-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Fixel Text"; font-weight: 500; font-display: swap;
+  src: url("../assets/fonts/FixelText-Medium.woff2") format("woff2"), url("../assets/fonts/FixelText-Medium.ttf") format("truetype"); }
+@font-face { font-family: "KyivType Sans"; font-weight: 500; font-display: swap;
+  src: url("../assets/fonts/KyivTypeSans-Medium.woff2") format("woff2"), url("../assets/fonts/KyivTypeSans-Medium.otf") format("opentype"); }
+
+/* колір, який браузер вміє плавно анімувати */
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #86b373;
+}
+
+/* =========================================================
+   МАСШТАБ
+   Макет 390×736. 1rem = 10px макета, тож «25.3rem» = 253px з Figma.
+   Сайт сам підлаштовується під ширину і висоту телефона.
+   ========================================================= */
+html {
+  font-size: min(2.5641vw, 1.3587vh, 11.5px);
+}
+@supports (height: 1dvh) {
+  html { font-size: min(2.5641vw, 1.3587dvh, 11.5px); }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #1d1d21;
+  --font-display: "Fixel Display", "Fixel Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-text: "Fixel Text", "Fixel Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-name: "KyivType Sans", var(--font-display);
+}
+
+html, body {
+  height: 100%;
+  background: #fff;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  font-family: var(--font-text);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+img { display: block; }
+
+/* ---------- екрани ---------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+  transition: opacity .6s ease;
+}
+.screen[hidden] { display: none; }
+.screen.is-leaving { opacity: 0; pointer-events: none; }
+.screen.is-entering { opacity: 0; }
+
+/* сцена розміром з макет, завжди по центру */
+.stage {
+  position: relative;
+  width: 39rem;
+  height: 73.6rem;
+}
+
+/* =========================================================
+   ЕКРАН 1 — ГОЛОВНА
+   ========================================================= */
+.screen--home { cursor: pointer; }
+
+.home-glow {
+  position: absolute;
+  left: 50%;
+  bottom: -46.1rem;
+  width: 73.7rem;
+  height: 59rem;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(176, 206, 164, .9) 55%, rgba(176, 206, 164, 0) 100%);
+  pointer-events: none;
+}
+
+.folder {
+  position: absolute;
+  inset: 0;
+  transform-origin: 19.5rem 33rem;
+  animation: folder-pulse 3.6s ease-in-out 1.2s infinite;
+}
+.folder:focus-visible { outline: none; }
+.folder:focus-visible .folder__stroke path { stroke: #fff; stroke-width: 2; }
+
+.folder__back {
+  position: absolute;
+  left: 7.5rem; top: 21rem;
+  width: 24.7rem; height: 18.5rem;
+  border-radius: 1.4rem;
+  background: rgba(142, 157, 146, .35);
+}
+
+.folder__cover {
+  position: absolute;
+  overflow: hidden;
+  background: #e5e5e5;
+  border: .7rem solid #f8f8f8;
+  box-shadow: 0 .4rem 1.6rem rgba(40, 50, 40, .12);
+  animation: cover-peek 3.6s ease-in-out 1.2s infinite;
+}
+.folder__cover img { width: 100%; height: 100%; object-fit: cover; }
+
+.folder__cover--left {
+  left: 5.41rem; top: 24.24rem;
+  width: 12.28rem; height: 17.9rem;
+  border-radius: 1.36rem;
+  --r: -15.87deg;
+  transform: rotate(var(--r));
+}
+.folder__cover--right {
+  left: 23.24rem; top: 26.41rem;
+  width: 9.57rem; height: 13.95rem;
+  border-radius: 1.06rem;
+  --r: 22.92deg;
+  transform: rotate(var(--r));
+}
+.folder__cover--center {
+  left: 13.1rem; top: 21.9rem;
+  width: 13.58rem; height: 19.8rem;
+  border-radius: 1.5rem;
+  --r: 0deg;
+}
+
+/* скляна передня частина */
+.folder__front {
+  position: absolute;
+  left: 6.2rem; top: 31.8rem;
+  width: 26.7rem; height: 13.4rem;
+}
+.folder__shadow {
+  position: absolute;
+  left: -2rem; top: -2rem;
+  width: 30.7rem; height: 17.4rem;
+  fill: rgba(40, 52, 40, .22);
+  overflow: visible;
+}
+.folder__glass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(165deg, rgba(186, 192, 182, .62) 0%, rgba(132, 142, 130, .8) 100%);
+  -webkit-backdrop-filter: blur(1.2rem) saturate(1.15);
+          backdrop-filter: blur(1.2rem) saturate(1.15);
+  --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 267 134' preserveAspectRatio='none'%3E%3Cpath d='M14 0H116C126 0 132 4 138 12L146 24C151 31 157 34 167 34H253C261 34 267 40 267 48V120C267 128 261 134 253 134H14C6 134 0 128 0 120V14C0 6 6 0 14 0Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--shape) center / 100% 100% no-repeat;
+          mask: var(--shape) center / 100% 100% no-repeat;
+}
+.folder__stroke {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  fill: none;
+  stroke: rgba(255, 255, 255, .5);
+  stroke-width: 1;
+}
+.folder__text {
+  position: absolute;
+  left: 1.8rem; top: 2.4rem;
+  width: 23.1rem;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 1.3rem;
+  line-height: 1.07;
+  letter-spacing: -.039rem;
+  color: #fff;
+  text-align: left;
+}
+.folder__text b { font-weight: 500; }
+.folder__text-top { width: 12.3rem; }
+.folder__text-cta { margin-top: 1.4rem; }
+
+.home-title {
+  position: absolute;
+  left: 50%; top: 49.5rem;
+  width: 26rem;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 2.1rem;
+  line-height: 1.07;
+  letter-spacing: -.063rem;
+  text-align: center;
+  background: linear-gradient(to top, #83927d, #272c25);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+}
+.home-title b { font-weight: 600; }
+
+/* пульс папки: короткий рух — довга пауза */
+@keyframes folder-pulse {
+  0%, 30%, 100% { transform: scale(1); }
+  9%            { transform: scale(1.035); }
+  18%           { transform: scale(.995); }
+}
+@keyframes cover-peek {
+  0%, 30%, 100% { transform: translateY(0) rotate(var(--r)); }
+  9%            { transform: translateY(-.9rem) rotate(calc(var(--r) * 1.12)); }
+}
+
+/* =========================================================
+   ЕКРАН 2 — КАРТКИ
+   ========================================================= */
+.screen--songs {
+  --accent-dark: color-mix(in oklab, var(--accent) 32%, #1d1d21);
+  transition: opacity .6s ease, --accent .7s ease;
+}
+
+.songs-glow {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 55.3rem; height: 67.6rem;
+  transform: translate(-50%, calc(-50% + 1.2rem));
+  background: radial-gradient(closest-side,
+      color-mix(in srgb, var(--accent) 55%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 22%, transparent) 55%,
+      transparent 100%);
+  pointer-events: none;
+}
+
+.songs-title {
+  position: absolute;
+  left: 50%; top: 10.3rem;
+  width: 24rem;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 2.1rem;
+  line-height: 1.07;
+  letter-spacing: -.063rem;
+  text-align: center;
+  background: linear-gradient(to top, var(--accent), var(--accent-dark));
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+}
+
+.deck {
+  position: absolute;
+  inset: 0;
+  touch-action: none;   /* щоб свайп не скролив сторінку */
+}
+
+/* ---------- картка ---------- */
+.card {
+  --c: var(--accent);                 /* власний колір картки (ставить app.js) */
+  position: absolute;
+  left: 6.9rem; top: 21.5rem;
+  width: 25.3rem; height: 38.7rem;
+  border-radius: 2rem;
+  overflow: hidden;
+  background: rgba(29, 29, 33, .8);
+  -webkit-backdrop-filter: blur(1rem);
+          backdrop-filter: blur(1rem);
+  cursor: pointer;
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .45s ease, filter .45s ease;
+  will-change: transform;
+}
+/* внутрішня тінь-сяйво по краях */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 3.72rem 1rem color-mix(in srgb, var(--accent-dark) 63%, transparent);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.card__glow {
+  position: absolute;
+  left: -6.5rem; top: 2.5rem;
+  width: 38.6rem; height: 34rem;
+  opacity: .8;
+  background: radial-gradient(closest-side,
+      var(--c) 38%,
+      color-mix(in srgb, var(--c) 38%, transparent) 70%,
+      transparent 100%);
+  pointer-events: none;
+}
+
+.card__link {
+  position: absolute;
+  left: 22rem; top: .9rem;
+  width: 2.4rem; height: 2.4rem;
+  z-index: 4;
+}
+.card__link svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.card__link circle { fill: color-mix(in srgb, var(--c) 85%, transparent); }
+.card__link path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.card__link::before { content: ""; position: absolute; inset: -1rem; } /* більша зона натиску */
+
+.card__body {
+  position: absolute;
+  left: 1rem; top: 3.5rem;
+  width: 23.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  z-index: 2;
+}
+
+.card__person {
+  width: 100%;
+  font-family: var(--font-name);
+  font-weight: 500;
+  font-size: 2.4rem;
+  line-height: 1.2;
+  letter-spacing: -.072rem;
+  text-transform: uppercase;
+  text-align: center;
+  color: #f4ffef;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card__person .prefix { text-transform: lowercase; }
+
+.card__cover {
+  position: relative;
+  width: 23.4rem; height: 23.4rem;
+  border-radius: 2rem;
+  overflow: hidden;
+  background: #8e8e8e;
+}
+.card__cover img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.card__cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 2.57rem .4rem rgba(0, 0, 0, .16);
+}
+
+.card__meta {
+  max-width: 20rem;
+  text-align: center;
+  line-height: 1.2;
+}
+.card__song {
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 1.745rem;
+  color: var(--c);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card__artist {
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: 1.2rem;
+  color: #c8c8c8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* «завіса» — робить задні картки однотонними, як у макеті */
+.card__veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--accent) 58%, #3a3f3a);
+  opacity: 0;
+  transition: opacity .45s ease;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ---------- позиції в колоді ---------- */
+.card[data-pos="0"]  { z-index: 10; transform: none; }
+
+.card[data-pos="1"]  { z-index: 9; transform: rotate(-6.82deg) scale(.985); opacity: .6;  filter: blur(.3rem); pointer-events: none; }
+.card[data-pos="2"]  { z-index: 8; transform: rotate(-15.24deg) scale(.985); opacity: .38; filter: blur(.3rem); pointer-events: none; }
+.card[data-pos="3"]  { z-index: 7; transform: rotate(-20deg) scale(.95);   opacity: 0;   pointer-events: none; }
+
+/* попередня пісня визирає знизу екрана */
+.card[data-pos="-1"] { z-index: 6; transform: translate(-1.68rem, 46.4rem) rotate(7.63deg) scale(.985); opacity: .46; filter: blur(.2rem); pointer-events: none; }
+.card[data-pos="-2"] { z-index: 5; transform: translate(-1.68rem, 60rem) rotate(10deg); opacity: 0; pointer-events: none; }
+
+.card[data-pos="x"]  { z-index: 1; transform: rotate(-20deg) scale(.95); opacity: 0; pointer-events: none; }
+
+.card:not([data-pos="0"]) .card__veil { opacity: 1; }
+.card:not([data-pos="0"]) .card__link { visibility: hidden; }
+
+/* =========================================================
+   Для тих, хто вимкнув анімації в телефоні
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .folder, .folder__cover { animation: none; }
+  .card, .screen { transition-duration: .01s; }
+}
