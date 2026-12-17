@@ -2,10 +2,10 @@
    ЛОГІКА САЙТУ
    ========================================================= */
 (() => {
-  const home    = document.getElementById("home");
+  const home = document.getElementById("home");
   const songsEl = document.getElementById("songs");
-  const deck    = document.getElementById("deck");
-  const tpl     = document.getElementById("cardTpl");
+  const deck = document.getElementById("deck");
+  const tpl = document.getElementById("cardTpl");
 
   const n = SONGS.length;
   let current = 0;
@@ -24,12 +24,12 @@
   /* ---------- головна: обкладинки у папці ---------- */
   const folderImgs = {
     center: home.querySelector(".folder__cover--center img"),
-    left:   home.querySelector(".folder__cover--left img"),
-    right:  home.querySelector(".folder__cover--right img")
+    left: home.querySelector(".folder__cover--left img"),
+    right: home.querySelector(".folder__cover--right img")
   };
   folderImgs.center.src = SONGS[0].cover;
-  folderImgs.left.src   = SONGS[1 % n].cover;
-  folderImgs.right.src  = SONGS[2 % n].cover;
+  folderImgs.left.src = SONGS[1 % n].cover;
+  folderImgs.right.src = SONGS[2 % n].cover;
 
   /* ---------- будуємо картки ---------- */
   const cards = SONGS.map((song, i) => {
@@ -46,7 +46,7 @@
     img.alt = `${song.title} — ${song.artist}`;
     if (i > 2) img.loading = "lazy";
 
-    node.querySelector(".card__song").textContent   = song.title;
+    node.querySelector(".card__song").textContent = song.title;
     node.querySelector(".card__artist").textContent = song.artist;
 
     const link = node.querySelector(".card__link");
@@ -70,18 +70,46 @@
     cards.forEach((card, i) => {
       const rel = (i - current + n) % n;      // 0 — поточна, 1 — наступна...
       let pos;
-      if (rel <= 3)          pos = rel;
+      if (rel <= 3) pos = rel;
       else if (rel === n - 1) pos = -1;       // попередня (визирає знизу)
       else if (rel === n - 2) pos = -2;
-      else                    pos = "x";      // схована
+      else pos = "x";      // схована
       card.dataset.pos = pos;
       card.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
     });
     songsEl.style.setProperty("--accent", SONGS[current].color);
   }
 
-  function next() { current = (current + 1) % n; layout(); }
-  function prev() { current = (current - 1 + n) % n; layout(); }
+  /* картка, що їде між «зверху» і «знизу», на час руху лежить над усіма,
+   щоб не пірнала під інші. busy — коротка пауза, щоб тапи не накладались */
+  const MOVE_MS = 1150;
+  let busy = false;
+
+  function lift(card) {
+    card.classList.add("is-travelling");
+    clearTimeout(card._t);
+    card._t = setTimeout(() => card.classList.remove("is-travelling"), MOVE_MS);
+  }
+  function lock() {
+    busy = true;
+    setTimeout(() => { busy = false; }, 700);
+  }
+
+  function next() {
+    if (busy) return;
+    lock();
+    const leaving = cards[current];          // поточна опускається вниз
+    current = (current + 1) % n;
+    lift(leaving);
+    layout();
+  }
+  function prev() {
+    if (busy) return;
+    lock();
+    current = (current - 1 + n) % n;
+    lift(cards[current]);                    // попередня піднімається знизу
+    layout();
+  }
 
   /* ---------- свайп і тап ---------- */
   const SWIPE = 40;   // скільки пікселів треба протягнути, щоб це був свайп
@@ -117,7 +145,7 @@
     }
     if (revealing()) return;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") next();
-    if (e.key === "ArrowLeft"  || e.key === "ArrowUp")   prev();
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") prev();
   });
 
   /* ---------- перехід з головної на картки ---------- */
