@@ -90,8 +90,10 @@
   deck.addEventListener("pointerdown", (e) => {
     start = { x: e.clientX, y: e.clientY };
   });
+  const revealing = () => songsEl.classList.contains("is-revealing");
+
   deck.addEventListener("pointerup", (e) => {
-    if (!start) return;
+    if (!start || revealing()) { start = null; return; }
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
     start = null;
@@ -113,6 +115,7 @@
       if (e.key === "Enter" || e.key === " ") openPlaylist();
       return;
     }
+    if (revealing()) return;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") next();
     if (e.key === "ArrowLeft"  || e.key === "ArrowUp")   prev();
   });
@@ -124,13 +127,11 @@
 
     layout();
     songsEl.hidden = false;
-    songsEl.classList.add("is-entering");
-    home.classList.add("is-leaving");
+    songsEl.classList.add("is-revealing");   // пісні готові виринути
+    home.classList.add("is-zooming");         // головна наближається і тане
 
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      songsEl.classList.remove("is-entering");
-    }));
-    setTimeout(() => { home.hidden = true; }, 650);
+    setTimeout(() => { home.hidden = true; }, 1300);
+    setTimeout(() => { songsEl.classList.remove("is-revealing"); }, 2600);
   }
 
   home.addEventListener("click", openPlaylist);

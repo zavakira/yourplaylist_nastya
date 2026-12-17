@@ -69,11 +69,8 @@ img { display: block; }
   place-items: center;
   overflow: hidden;
   background: #fff;
-  transition: opacity .6s ease;
 }
 .screen[hidden] { display: none; }
-.screen.is-leaving { opacity: 0; pointer-events: none; }
-.screen.is-entering { opacity: 0; }
 
 /* сцена розміром з макет, завжди по центру */
 .stage {
@@ -102,7 +99,7 @@ img { display: block; }
   position: absolute;
   inset: 0;
   transform-origin: 19.5rem 33rem;
-  animation: folder-pulse 3.6s ease-in-out 1.2s infinite;
+  animation: folder-pulse 4.8s cubic-bezier(.45, 0, .55, 1) 1.5s infinite;
 }
 .folder:focus-visible { outline: none; }
 .folder:focus-visible .folder__stroke path { stroke: #fff; stroke-width: 2; }
@@ -121,7 +118,7 @@ img { display: block; }
   background: #e5e5e5;
   border: .7rem solid #f8f8f8;
   box-shadow: 0 .4rem 1.6rem rgba(40, 50, 40, .12);
-  animation: cover-peek 3.6s ease-in-out 1.2s infinite;
+  animation: cover-peek 4.8s cubic-bezier(.45, 0, .55, 1) 1.5s infinite;
 }
 .folder__cover img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -215,13 +212,12 @@ img { display: block; }
 
 /* пульс папки: короткий рух — довга пауза */
 @keyframes folder-pulse {
-  0%, 30%, 100% { transform: scale(1); }
-  9%            { transform: scale(1.035); }
-  18%           { transform: scale(.995); }
+  0%, 36%, 100% { transform: scale(1); }
+  18%           { transform: scale(1.014); }
 }
 @keyframes cover-peek {
-  0%, 30%, 100% { transform: translateY(0) rotate(var(--r)); }
-  9%            { transform: translateY(-.9rem) rotate(calc(var(--r) * 1.12)); }
+  0%, 36%, 100% { transform: translateY(0) rotate(var(--r)); }
+  18%           { transform: translateY(-.35rem) rotate(calc(var(--r) * 1.04)); }
 }
 
 /* =========================================================
@@ -229,19 +225,57 @@ img { display: block; }
    ========================================================= */
 .screen--songs {
   --accent-dark: color-mix(in oklab, var(--accent) 32%, #1d1d21);
-  transition: opacity .6s ease, --accent .7s ease;
+  transition: --accent 1s ease;
 }
 
 .songs-glow {
   position: absolute;
   left: 50%; top: 50%;
-  width: 55.3rem; height: 67.6rem;
-  transform: translate(-50%, calc(-50% + 1.2rem));
+  width: 40rem; height: 50rem;
+  transform: translate(-50%, calc(-50% + 4rem));
   background: radial-gradient(closest-side,
-      color-mix(in srgb, var(--accent) 55%, transparent) 0%,
-      color-mix(in srgb, var(--accent) 22%, transparent) 55%,
+      color-mix(in srgb, var(--accent) 75%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 48%, transparent) 45%,
+      color-mix(in srgb, var(--accent) 16%, transparent) 75%,
       transparent 100%);
+  filter: blur(2.4rem);
   pointer-events: none;
+}
+
+/* прогресивний блюр унизу: кожен шар розмиває сильніше
+   і починається нижче, тож блюр наростає плавно */
+.progressive-blur {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  top: calc(50% + 23.4rem);   /* починається одразу під передньою карткою */
+  z-index: 20;
+  pointer-events: none;
+}
+.progressive-blur > div {
+  position: absolute;
+  inset: 0;
+}
+.progressive-blur > div:nth-child(1) { -webkit-backdrop-filter: blur(1px);  backdrop-filter: blur(1px);
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 15%, #000 35%, transparent 50%);
+          mask: linear-gradient(to bottom, transparent 0%, #000 15%, #000 35%, transparent 50%); }
+.progressive-blur > div:nth-child(2) { -webkit-backdrop-filter: blur(3px);  backdrop-filter: blur(3px);
+  -webkit-mask: linear-gradient(to bottom, transparent 15%, #000 35%, #000 50%, transparent 65%);
+          mask: linear-gradient(to bottom, transparent 15%, #000 35%, #000 50%, transparent 65%); }
+.progressive-blur > div:nth-child(3) { -webkit-backdrop-filter: blur(6px);  backdrop-filter: blur(6px);
+  -webkit-mask: linear-gradient(to bottom, transparent 35%, #000 50%, #000 65%, transparent 80%);
+          mask: linear-gradient(to bottom, transparent 35%, #000 50%, #000 65%, transparent 80%); }
+.progressive-blur > div:nth-child(4) { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  -webkit-mask: linear-gradient(to bottom, transparent 50%, #000 65%, #000 80%, transparent 95%);
+          mask: linear-gradient(to bottom, transparent 50%, #000 65%, #000 80%, transparent 95%); }
+.progressive-blur > div:nth-child(5) { -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  -webkit-mask: linear-gradient(to bottom, transparent 65%, #000 80%);
+          mask: linear-gradient(to bottom, transparent 65%, #000 80%); }
+/* легкий білий туман у самому низу */
+.progressive-blur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(255,255,255,0) 40%, rgba(255,255,255,.55) 100%);
 }
 
 .songs-title {
@@ -275,11 +309,17 @@ img { display: block; }
   width: 25.3rem; height: 38.7rem;
   border-radius: 2rem;
   overflow: hidden;
-  background: rgba(29, 29, 33, .8);
-  -webkit-backdrop-filter: blur(1rem);
-          backdrop-filter: blur(1rem);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.07), transparent 60%),
+    rgba(26, 27, 29, .92);
+  -webkit-backdrop-filter: blur(1.2rem) saturate(1.2);
+          backdrop-filter: blur(1.2rem) saturate(1.2);
+  box-shadow:
+    0 2.4rem 5rem -1.6rem color-mix(in srgb, var(--accent-dark) 55%, transparent),
+    0 .6rem 1.6rem -.6rem rgba(0, 0, 0, .25);
   cursor: pointer;
-  transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .45s ease, filter .45s ease;
+  transition: transform .95s cubic-bezier(.25, 1, .5, 1), opacity .8s ease,
+              background-color .8s ease, box-shadow .8s ease;
   will-change: transform;
 }
 /* внутрішня тінь-сяйво по краях */
@@ -288,16 +328,19 @@ img { display: block; }
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 3.72rem 1rem color-mix(in srgb, var(--accent-dark) 63%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .14),
+    inset 0 0 2.6rem .4rem color-mix(in srgb, var(--accent-dark) 45%, transparent);
   pointer-events: none;
-  z-index: 3;
+  z-index: 6;
 }
 
 .card__glow {
   position: absolute;
   left: -6.5rem; top: 2.5rem;
   width: 38.6rem; height: 34rem;
-  opacity: .8;
+  opacity: .55;
   background: radial-gradient(closest-side,
       var(--c) 38%,
       color-mix(in srgb, var(--c) 38%, transparent) 70%,
@@ -388,9 +431,13 @@ img { display: block; }
 .card__veil {
   position: absolute;
   inset: 0;
-  background: color-mix(in oklab, var(--accent) 58%, #3a3f3a);
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,.04) 45%),
+    color-mix(in srgb, color-mix(in oklab, var(--accent) 45%, #6f7670) 55%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), inset 0 1px 0 rgba(255,255,255,.5);
+  border-radius: inherit;
   opacity: 0;
-  transition: opacity .45s ease;
+  transition: opacity .8s ease;
   z-index: 5;
   pointer-events: none;
 }
@@ -398,23 +445,86 @@ img { display: block; }
 /* ---------- позиції в колоді ---------- */
 .card[data-pos="0"]  { z-index: 10; transform: none; }
 
-.card[data-pos="1"]  { z-index: 9; transform: rotate(-6.82deg) scale(.985); opacity: .6;  filter: blur(.3rem); pointer-events: none; }
-.card[data-pos="2"]  { z-index: 8; transform: rotate(-15.24deg) scale(.985); opacity: .38; filter: blur(.3rem); pointer-events: none; }
+.card[data-pos="1"]  { z-index: 9; transform: rotate(-6.82deg) scale(.985); opacity: .95; pointer-events: none; }
+.card[data-pos="2"]  { z-index: 8; transform: rotate(-15.24deg) scale(.985); opacity: .75; pointer-events: none; }
 .card[data-pos="3"]  { z-index: 7; transform: rotate(-20deg) scale(.95);   opacity: 0;   pointer-events: none; }
 
-/* попередня пісня визирає знизу екрана */
-.card[data-pos="-1"] { z-index: 6; transform: translate(-1.68rem, 46.4rem) rotate(7.63deg) scale(.985); opacity: .46; filter: blur(.2rem); pointer-events: none; }
+/* попередня пісня визирає знизу екрана (розмиває її прогресивний блюр) */
+.card[data-pos="-1"] { z-index: 6; transform: translate(-1.68rem, 46.4rem) rotate(7.63deg) scale(.985); opacity: .85; pointer-events: none; }
 .card[data-pos="-2"] { z-index: 5; transform: translate(-1.68rem, 60rem) rotate(10deg); opacity: 0; pointer-events: none; }
 
 .card[data-pos="x"]  { z-index: 1; transform: rotate(-20deg) scale(.95); opacity: 0; pointer-events: none; }
 
+/* задні картки: скло замість темного тла */
+.card:not([data-pos="0"]) {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: 0 1.2rem 3rem -1rem color-mix(in srgb, var(--accent-dark) 30%, transparent);
+}
+.card:not([data-pos="0"])::after { opacity: 0; }
+.card:not([data-pos="0"]) .card__body,
+.card:not([data-pos="0"]) .card__glow { opacity: .1; }
+.card__body, .card__glow, .card::after { transition: opacity .8s ease; }
+
 .card:not([data-pos="0"]) .card__veil { opacity: 1; }
 .card:not([data-pos="0"]) .card__link { visibility: hidden; }
+
+/* =========================================================
+   ПЕРЕХІД З ГОЛОВНОЇ НА ПІСНІ
+   Наближення в туман → м'яка поява колоди.
+   --ease-apple — та сама крива, що в iOS: швидкий старт, дуже довге гальмування.
+   ========================================================= */
+:root { --ease-apple: cubic-bezier(.32, .72, 0, 1); }
+
+/* головна лежить над піснями і розчиняється */
+.screen--home { z-index: 2; }
+.screen--songs { z-index: 1; }
+
+.screen--home.is-zooming {
+  pointer-events: none;
+  background: transparent;
+  opacity: 0;
+  transition: opacity .9s ease .15s, background-color .6s ease .2s;
+}
+.screen--home.is-zooming .stage {
+  transform: scale(1.4);
+  filter: blur(1.4rem);
+  transition: transform 1.2s var(--ease-apple), filter 1s ease .05s;
+}
+.screen--home.is-zooming .folder,
+.screen--home.is-zooming .folder__cover { animation-play-state: paused; }
+.screen--home.is-zooming .home-title {
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.screen--home.is-zooming .home-glow {
+  transform: translateX(-50%) scale(1.6);
+  opacity: 0;
+  transition: transform 1.3s var(--ease-apple), opacity 1.1s ease .2s;
+}
+
+/* поява пісень: кожен елемент виринає зі своєю затримкою */
+.screen--songs.is-revealing .stage       { animation: reveal-stage 1.7s var(--ease-apple) .25s both; }
+.screen--songs.is-revealing .songs-glow  { animation: reveal-glow 1.5s ease .3s both; }
+.screen--songs.is-revealing .card[data-pos="2"]  { animation: reveal-card 1.3s var(--ease-apple) .5s both; }
+.screen--songs.is-revealing .card[data-pos="1"]  { animation: reveal-card 1.3s var(--ease-apple) .6s both; }
+.screen--songs.is-revealing .card[data-pos="0"]  { animation: reveal-card 1.3s var(--ease-apple) .7s both; }
+.screen--songs.is-revealing .card[data-pos="-1"] { animation: reveal-fade 1.2s ease .9s both; }
+.screen--songs.is-revealing .songs-title { animation: reveal-up 1.1s var(--ease-apple) 1s both; }
+.screen--songs.is-revealing .progressive-blur { animation: reveal-fade 1s ease .9s both; }
+.screen--songs.is-revealing .card__link  { animation: reveal-fade .8s ease 1.4s both; }
+
+@keyframes reveal-stage { from { scale: .94; } }
+@keyframes reveal-glow  { from { opacity: 0; scale: .7; } }
+@keyframes reveal-card  { from { opacity: 0; scale: .9; translate: 0 2.4rem; filter: blur(.8rem); } }
+@keyframes reveal-up    { from { opacity: 0; translate: 0 .8rem; filter: blur(.4rem); } }
+@keyframes reveal-fade  { from { opacity: 0; } }
 
 /* =========================================================
    Для тих, хто вимкнув анімації в телефоні
    ========================================================= */
 @media (prefers-reduced-motion: reduce) {
   .folder, .folder__cover { animation: none; }
-  .card, .screen { transition-duration: .01s; }
+  .card, .screen, .stage, .home-glow, .home-title { transition-duration: .01s !important; transition-delay: 0s !important; }
+  .screen--songs.is-revealing * , .screen--songs.is-revealing .stage { animation-duration: .01s !important; animation-delay: 0s !important; }
 }
