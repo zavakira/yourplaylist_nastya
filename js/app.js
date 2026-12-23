@@ -6,10 +6,12 @@
   const songsEl = document.getElementById("songs");
   const deck    = document.getElementById("deck");
   const tpl     = document.getElementById("cardTpl");
+  const faceTpl = document.getElementById("faceTpl");
 
   const n = SONGS.length;
   let current = 0;
   let opened = false;
+  const revealing = () => songsEl.classList.contains("is-revealing");
 
   /* ---------- «в» чи «у» перед іменем ----------
      «у» — перед в, ф, у та сполученнями льв, св, тв, хв, зв, дв, гв, кв, цв.
@@ -27,39 +29,98 @@
     left:   home.querySelector(".folder__cover--left img"),
     right:  home.querySelector(".folder__cover--right img")
   };
-  folderImgs.center.src = SONGS[0].cover;
-  folderImgs.left.src   = SONGS[1 % n].cover;
-  folderImgs.right.src  = SONGS[2 % n].cover;
+  folderImgs.center.src = SONGS[0].front.cover;
+  folderImgs.left.src   = SONGS[1 % n].front.cover;
+  folderImgs.right.src  = SONGS[2 % n].front.cover;
 
   /* ---------- будуємо картки ---------- */
-  const cards = SONGS.map((song, i) => {
-    const node = tpl.content.firstElementChild.cloneNode(true);
-    node.style.setProperty("--c", song.color);
-    node.dataset.index = i;
+  function buildFace(song, side, i, hasBack) {
+    const face = faceTpl.content.firstElementChild.cloneNode(true);
+    face.classList.add(`card__face--${side}`);
+    face.style.setProperty("--c", song.color);
 
     const pre = song.prefix || prefixFor(song.person);
-    node.querySelector(".card__person").innerHTML =
-      `<span class="prefix">${pre}</span> ${escapeHtml(song.person)}`;
+    const person = face.querySelector(".card__person");
+    person.innerHTML = `<span class="prefix">${pre}</span> ${escapeHtml(song.person)}`;
+    if (song.person.length > 10) person.classList.add("is-long");
 
-    const img = node.querySelector(".card__cover img");
+    const img = face.querySelector(".card__cover img");
     img.src = song.cover;
     img.alt = `${song.title} — ${song.artist}`;
     if (i > 2) img.loading = "lazy";
 
-    node.querySelector(".card__song").textContent   = song.title;
-    node.querySelector(".card__artist").textContent = song.artist;
+    face.querySelector(".card__song").textContent   = song.title;
+    face.querySelector(".card__artist").textContent = song.artist;
 
-    const link = node.querySelector(".card__link");
-    if (SPOTIFY_URL) link.href = SPOTIFY_URL;
-    link.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!SPOTIFY_URL) e.preventDefault();
+    const flipBtn = face.querySelector(".card__flip");
+    if (!hasBack) flipBtn.remove();          // одностороння картка — без кнопки
+    return face;
+  }
+
+  const cards = SONGS.map((song, i) => {
+    const node = tpl.content.firstElementChild.cloneNode(true);
+    const flipper = node.querySelector(".card__flipper");
+    node.dataset.index = i;
+
+    flipper.appendChild(buildFace(song.front, "front", i, !!song.back));
+    if (song.back) flipper.appendChild(buildFace(song.back, "back", i, true));
+
+    node.querySelectorAll(".card__flip").forEach((btn) => {
+      btn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      btn.addEventListener("pointerup",   (e) => e.stopPropagation());
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (node.dataset.pos === "0" && !revealing()) flip(node);
+      });
     });
-    link.addEventListener("pointerdown", (e) => e.stopPropagation());
 
     deck.appendChild(node);
     return node;
   });
+
+  /* ---------- коментар-наліпка ----------
+     ховається одразу при будь-якій зміні і вилітає через секунду
+     після появи картки (якщо в цієї сторони є comment) */
+  const commentEl = document.getElementById("comment");
+  let commentTimer = null;
+
+  function hideComment() {
+    clearTimeout(commentTimer);
+    if (commentEl.classList.contains("is-in")) {
+      commentEl.classList.remove("is-in");
+      commentEl.classList.add("is-out");
+    }
+  }
+  function scheduleComment(delay = 1000) {
+    hideComment();
+    commentTimer = setTimeout(() => {
+      const text = activeSide(current).comment;
+      if (!text) return;
+      commentEl.textContent = text;
+      commentEl.classList.remove("is-out");
+      commentEl.offsetWidth;                  // перезапуск анімації
+      commentEl.classList.add("is-in");
+    }, delay);
+  }
+
+  /* ---------- перевертання ---------- */
+  function activeSide(i) {
+    const s = SONGS[i];
+    return s.back && cards[i].classList.contains("is-flipped") ? s.back : s.front;
+  }
+  function flip(card) {
+    card.classList.toggle("is-flipped");
+    songsEl.style.setProperty("--accent", activeSide(current).color);
+    scheduleComment(1000);
+  }
+  // картка, що пішла з верху, тихо повертається передньою стороною
+  function resetFlip(card) {
+    if (!card.classList.contains("is-flipped")) return;
+    card.classList.add("no-flip-anim");
+    card.classList.remove("is-flipped");
+    card.offsetWidth;                         // застосувати без анімації
+    card.classList.remove("no-flip-anim");
+  }
 
   function escapeHtml(s) {
     return s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -77,7 +138,7 @@
       card.dataset.pos = pos;
       card.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
     });
-    songsEl.style.setProperty("--accent", SONGS[current].color);
+    songsEl.style.setProperty("--accent", activeSide(current).color);
   }
 
   /* картка, що їде між «зверху» і «знизу», на час руху лежить над усіма,
@@ -102,13 +163,18 @@
     current = (current + 1) % n;
     lift(leaving);
     layout();
+    scheduleComment(1000);
+    setTimeout(() => resetFlip(leaving), MOVE_MS);
   }
   function prev() {
     if (busy) return;
     lock();
+    const leaving = cards[current];
     current = (current - 1 + n) % n;
     lift(cards[current]);                    // попередня піднімається знизу
     layout();
+    scheduleComment(1000);
+    setTimeout(() => resetFlip(leaving), MOVE_MS);
   }
 
   /* ---------- свайп і тап ---------- */
@@ -118,8 +184,6 @@
   deck.addEventListener("pointerdown", (e) => {
     start = { x: e.clientX, y: e.clientY };
   });
-  const revealing = () => songsEl.classList.contains("is-revealing");
-
   deck.addEventListener("pointerup", (e) => {
     if (!start || revealing()) { start = null; return; }
     const dx = e.clientX - start.x;
@@ -161,6 +225,7 @@
 
     setTimeout(() => { home.hidden = true; }, 1300);
     setTimeout(() => { songsEl.classList.remove("is-revealing"); }, 2600);
+    scheduleComment(2000 + 1000);            // картка проявилась ≈ за 2 с
   }
 
   home.addEventListener("click", openPlaylist);
