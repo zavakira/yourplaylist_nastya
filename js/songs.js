@@ -43,10 +43,13 @@ const SONGS = [
 
   /* 5 */
   {
-    front: { prefix: "в", person: "Макса", title: "Sex, Drugs, Etc.", artist: "Beach Weather", cover: "assets/covers/5.1.jpg", color: "#9fd6b9" },
+    front: {
+      prefix: "в", person: "Макса", title: "Sex, Drugs, Etc.", artist: "Beach Weather", cover: "assets/covers/5.1.jpg", color: "#9fd6b9",
+      comment: "Важко виділити\nлише одну, ще Doubt,\nPaint the Town Red,\nMontagem Miau"
+    },
     back: { prefix: "в", person: "Макса", title: "Відьми", artist: "Balkon", cover: "assets/covers/5.2.jpg", color: "#aec59c" }
   },
-
+  
   /* 6 */
   {
     front: { prefix: "в", person: "Тьоті Мартусі", title: "Не така як всі", artist: "Лікерія Чирва", cover: "assets/covers/6.1.jpg", color: "#97a3f2" },
